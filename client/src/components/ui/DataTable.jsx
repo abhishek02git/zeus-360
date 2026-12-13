@@ -1,4 +1,5 @@
 // Data table (DS-070..079): server-side paging/sorting via URL params, export, row links, skeleton/empty/error.
+import { withBase } from '@/lib/base.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronUp, ChevronDown, ChevronsUpDown, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { cx, Skeleton, ErrorState, EmptyState, Button, TC } from './core.jsx';
@@ -48,10 +49,10 @@ export function DataTable({ columns, data, loading, error, onRetry, sort, onSort
     // Rows that open a page are real links (first cell), so Ctrl/middle-click and keyboard work (rule 3.6.3);
     // rows that open a drawer are focusable buttons.
     const interactive = e => e.target.closest?.('a, button, input, select, textarea, label');
-    const onClick = to ? e => { if (interactive(e)) return; if (e.ctrlKey || e.metaKey) window.open(to, '_blank'); else navigate(to); }
+    const onClick = to ? e => { if (interactive(e)) return; if (e.ctrlKey || e.metaKey) window.open(withBase(to), '_blank'); else navigate(to); }
       : onRow ? e => { if (!interactive(e)) onRow(r); } : undefined;
     return (
-      <tr key={key ?? ri} onClick={onClick} onAuxClick={to ? e => { if (e.button === 1 && !interactive(e)) window.open(to, '_blank'); } : undefined}
+      <tr key={key ?? ri} onClick={onClick} onAuxClick={to ? e => { if (e.button === 1 && !interactive(e)) window.open(withBase(to), '_blank'); } : undefined}
         tabIndex={!to && onRow ? 0 : undefined} role={!to && onRow ? 'button' : undefined} aria-current={selected ? 'true' : undefined}
         onKeyDown={!to && onRow ? e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); onRow(r); } } : undefined}
         className={cx(rowH, 'group border-b border-line-soft bg-surface text-body text-ink-700 last:border-0', (to || onRow) && 'cursor-pointer hover:bg-canvas focus-visible:bg-blue-50 focus-visible:outline-none', selected && '!bg-blue-50')}>

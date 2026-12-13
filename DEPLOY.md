@@ -82,6 +82,7 @@ zeus360.example.com {
 | `HOST_PORT` | no | Port on the server (default 8080). |
 | `COOKIE_SECURE` | no | `false` for plain HTTP; `true` behind HTTPS. |
 | `TRUST_PROXY` | no | Set to `1` behind a reverse proxy. |
+| `BASE_PATH` | no | URL prefix when served under a sub-path, e.g. `/zeus-360` for `https://host/zeus-360`. Works whether or not the proxy strips the prefix. |
 | `SEED_ON_FIRST_RUN` | no | `false` to start with an empty database. |
 | `ANTHROPIC_API_KEY` | no | Turns on the Claude engine for Ask Zeus; without it the built-in engine answers. |
 | `ASSISTANT_MODEL` | no | Claude model for Ask Zeus (default `claude-opus-5-5`). |

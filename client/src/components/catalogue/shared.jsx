@@ -1,4 +1,5 @@
 // Catalogue building blocks: sub-navigation, favourite toggle, product tile, provisional tag, filter controls.
+import { withBase } from '@/lib/base.js';
 import { useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -114,5 +115,5 @@ export const MATERIAL_OPTIONS_FALLBACK = [
 
 /** Attribution for the CC-licensed product photos (required by the licences). */
 export function PhotoCredits() {
-  return <p className="mt-6 text-caption"><a href="/products/credits.html" target="_blank" rel="noreferrer" className="text-ink-500 hover:text-ink-700 hover:underline">Photo credits</a></p>;
+  return <p className="mt-6 text-caption"><a href={withBase('/products/credits.html')} target="_blank" rel="noreferrer" className="text-ink-500 hover:text-ink-700 hover:underline">Photo credits</a></p>;
 }

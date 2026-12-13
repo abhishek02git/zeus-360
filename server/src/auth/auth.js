@@ -9,6 +9,7 @@ import { ApiError, h, parse } from '../lib/http.js';
 import { permissionsFor, can, ROLE_LABELS } from './permissions.js';
 import { userMarkets } from '../lib/scope.js';
 import { audit } from '../lib/activity.js';
+import { BASE_PATH } from '../lib/base-path.js';
 
 const SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? null : 'dev-only-zeus360-secret');
 if (!SECRET) throw new Error('JWT_SECRET must be set in production');
@@ -34,7 +35,7 @@ function issue(res, user, family = crypto.randomUUID(), req) {
   const raw = crypto.randomBytes(32).toString('base64url');
   const exp = new Date(Date.now() + REFRESH_DAYS * 864e5).toISOString();
   insert('sessions', { user_id: user.id, token_hash: sha(raw), family, user_agent: req.get('user-agent') || null, ip: req.ip, created_at: nowIso(), last_used_at: nowIso(), expires_at: exp });
-  res.cookie(COOKIE, raw, { httpOnly: true, sameSite: 'strict', secure: COOKIE_SECURE, path: '/api/v1/auth', maxAge: REFRESH_DAYS * 864e5 });
+  res.cookie(COOKIE, raw, { httpOnly: true, sameSite: 'strict', secure: COOKIE_SECURE, path: `${BASE_PATH}/api/v1/auth`, maxAge: REFRESH_DAYS * 864e5 });
   return { accessToken, expiresIn: ACCESS_TTL };
 }
 
@@ -95,7 +96,7 @@ authRouter.post('/refresh', h(async (req, res) => {
 authRouter.post('/logout', h(async (req, res) => {
   const raw = req.cookies?.[COOKIE];
   if (raw) run('UPDATE sessions SET revoked_at = ? WHERE token_hash = ?', nowIso(), sha(raw));
-  res.clearCookie(COOKIE, { path: '/api/v1/auth' });
+  res.clearCookie(COOKIE, { path: `${BASE_PATH}/api/v1/auth` });
   res.status(204).end();
 }));
 

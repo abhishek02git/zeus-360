@@ -1,5 +1,6 @@
 // Product silhouettes (DS-144): generic line-drawn shapes per category, no branding.
 // Tone follows the product's material: paper = warm kraft/white, plastic = clear/black, wood = birch.
+import { withBase } from '@/lib/base.js';
 import { useState } from 'react';
 import { cx } from './core.jsx';
 
@@ -16,7 +17,7 @@ export function ProductArt({ product, size = 64, className, photo = true }) {
   const kind = artKind(p);
   const [failed, setFailed] = useState(false);
   if (size < 32) return null; // tiny thumbnails in dense tables are noise
-  const src = p.imageUrl || (PHOTOS.has(kind) ? `/products/${kind}.jpg` : null);
+  const src = p.imageUrl || (PHOTOS.has(kind) ? withBase(`/products/${kind}.jpg`) : null);
   if (photo && src && !failed) {
     return (
       <img src={src} alt={p.name || 'Product'} loading="lazy" onError={() => setFailed(true)} width={size} height={size}

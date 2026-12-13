@@ -6,6 +6,7 @@ import { AiMark, AiAvatar } from './Mark.jsx';
 import { cx, Button, IconButton, Chip, Skeleton } from '@/components/ui';
 import { date } from '@/lib/format.js';
 import { useAssistant } from './AssistantProvider.jsx';
+import { BASE } from '@/lib/base.js';
 import { AnswerBlock, QuestionBubble, SystemLine } from './Answer.jsx';
 import { Composer } from './Composer.jsx';
 import { HandoffForm, AppendConfirm } from './Handoff.jsx';
@@ -65,7 +66,7 @@ export function Chat({ wide = false, onEscapeEmpty, mobile }) {
   const onScroll = () => { const el = scroller.current; setFollow(el.scrollHeight - el.clientHeight - el.scrollTop < 80); };
 
   const handoffFor = a => {
-    if (!conv.id) { window.location.assign(`/enquiries/new?subject=${encodeURIComponent((a?.question || '').slice(0, 150))}`); return; }
+    if (!conv.id) { window.location.assign(`${BASE}/enquiries/new?subject=${encodeURIComponent((a?.question || '').slice(0, 150))}`); return; }
     if (conv.enquiry?.ref) { setAppend(a?.id ? a : lastAnswer); return; }
     A.setHandoff({ answer: a || lastAnswer });
   };

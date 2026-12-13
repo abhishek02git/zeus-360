@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { BASE } from './lib/base.js';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './lib/auth.jsx';
 import { ROUTES, REDIRECTS } from './routes.js';
@@ -34,7 +35,7 @@ function RequireAuth({ children }) {
 
 export default function App() {
   return (
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter basename={BASE || undefined} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<Forgot />} />

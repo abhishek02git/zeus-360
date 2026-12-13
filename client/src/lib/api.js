@@ -1,4 +1,6 @@
 // API client: bearer token in memory, silent refresh via httpOnly cookie, uniform errors (spec API-005).
+import { BASE } from './base.js';
+
 let accessToken = null;
 let refreshing = null;
 const listeners = new Set();
@@ -14,7 +16,7 @@ export class ApiError extends Error {
 }
 
 async function refresh() {
-  if (!refreshing) refreshing = fetch('/api/v1/auth/refresh', { method: 'POST', credentials: 'same-origin' })
+  if (!refreshing) refreshing = fetch(`${BASE}/api/v1/auth/refresh`, { method: 'POST', credentials: 'same-origin' })
     .then(async r => { if (!r.ok) throw new ApiError(r.status, await r.json().catch(() => null)); const b = await r.json(); accessToken = b.accessToken; return b; })
     .finally(() => { setTimeout(() => { refreshing = null; }, 0); });
   return refreshing;
@@ -35,7 +37,7 @@ export function qs(params = {}) {
  */
 export async function api(path, { method = 'GET', body, query, raw = false, headers = {}, retry = true } = {}) {
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
-  const res = await fetch(`/api/v1${path}${qs(query)}`, {
+  const res = await fetch(`${BASE}/api/v1${path}${qs(query)}`, {
     method, credentials: 'same-origin',
     headers: { ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}), ...headers },
     body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
@@ -55,7 +57,7 @@ export async function api(path, { method = 'GET', body, query, raw = false, head
  * Returns the Response; the caller reads the body. init.signal aborts.
  */
 export async function authFetch(path, { method = 'POST', body, headers = {}, signal, retry = true } = {}) {
-  const res = await fetch(`/api/v1${path}`, {
+  const res = await fetch(`${BASE}/api/v1${path}`, {
     method, credentials: 'same-origin', signal,
     headers: { ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
     body: body ? JSON.stringify(body) : undefined,

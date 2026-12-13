@@ -1,5 +1,6 @@
 // Unsaved-changes guard for form pages (UI-FLOW 3.9.3, 3.9.6). BrowserRouter has no useBlocker, so in-app links are
 // intercepted in the capture phase and the browser's own unload gets beforeunload.
+import { stripBase } from '@/lib/base.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Modal } from './Overlay.jsx';
@@ -24,7 +25,7 @@ export function useLeaveGuard(dirty) {
       if (url.origin !== window.location.origin) return;
       if (a.closest('[data-leave-guard-ignore]')) return;
       e.preventDefault(); e.stopPropagation();
-      setPending(() => () => navigate(url.pathname + url.search + url.hash));
+      setPending(() => () => navigate(stripBase(url.pathname) + url.search + url.hash));
     };
     window.addEventListener('beforeunload', onUnload);
     document.addEventListener('click', onClick, true);

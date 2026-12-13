@@ -1,0 +1,16 @@
+# Zeus 360. Open http://<server-ip> after `docker compose up -d`.
+services:
+  zeus360:
+    image: ghcr.io/abhishek02git/zeus-360:latest
+    container_name: zeus360
+    restart: unless-stopped
+    ports:
+      - "80:4360"
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    volumes:
+      - zeus360-data:/data
+
+volumes:
+  zeus360-data:

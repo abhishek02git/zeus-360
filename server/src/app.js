@@ -9,6 +9,7 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { authRouter, authenticate } from './auth/auth.js';
 import { errorMiddleware, ApiError } from './lib/http.js';
+import { BASE_PATH } from './lib/base-path.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -42,14 +43,25 @@ export async function createApp() {
   }
   api.use((_req, _res, next) => next(new ApiError(404, 'not_found', 'No such API route.')));
 
-  app.use('/api/v1', api);
+  // Optional sub-path, e.g. BASE_PATH=/zeus-360 when a proxy serves the portal at https://host/zeus-360.
+  // Everything is mounted both at the prefix and at the root, so it works whether or not the proxy strips the prefix.
+  const base = BASE_PATH;
+  const site = express.Router();
+  site.use('/api/v1', api);
 
   // Serve the built client in production.
   const dist = path.join(here, '..', '..', 'client', 'dist');
   if (fs.existsSync(dist)) {
-    app.use(express.static(dist, { index: false, maxAge: '1h' }));
-    app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+    const raw = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+    const html = raw.replace('<head>', `<head>\n    <base href="${base}/" />\n    <script>window.__ZEUS_BASE__ = ${JSON.stringify(base)};</script>`);
+    const sendIndex = (_req, res) => res.set('Cache-Control', 'no-cache').type('html').send(html);
+    site.get(['/', '/index.html'], sendIndex);
+    site.use(express.static(dist, { index: false, maxAge: '1h' }));
+    site.use('/assets', (_req, res) => res.status(404).type('text').send('Not found'));  // never answer a missing script with HTML
+    site.get('*', sendIndex);
   }
+  if (base) app.use(base, site);
+  app.use(site);
   app.use(errorMiddleware);
   return app;
 }

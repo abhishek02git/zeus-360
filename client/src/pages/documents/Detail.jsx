@@ -1,4 +1,5 @@
 // Document detail (spec 4.14.3, DOC-020..025) with the approval workflow (5.4).
+import { BASE } from '@/lib/base.js';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -62,9 +63,9 @@ function DocumentView({ d, refetch }) {
           <Menu items={[
             d.can.subscribe && { label: d.subscribed ? 'Unsubscribe from alerts' : 'Subscribe to alerts', onClick: subscribe },
             { label: 'Copy link', onClick: copyLink },
-            { label: 'Send an enquiry', onClick: () => { window.location.href = `/enquiries/new?contextType=document&contextId=${d.id}&subject=${encodeURIComponent(`Question about ${d.name}`)}`; } },
+            { label: 'Send an enquiry', onClick: () => { window.location.href = `${BASE}/enquiries/new?contextType=document&contextId=${d.id}&subject=${encodeURIComponent(`Question about ${d.name}`)}`; } },
             d.can.edit && { label: 'Edit properties', onClick: () => setEdit(true) },
-            d.can.manageAccess && { label: 'Change visibility', onClick: () => { window.location.href = `/documents/access?doc=${d.id}`; } },
+            d.can.manageAccess && { label: 'Change visibility', onClick: () => { window.location.href = `${BASE}/documents/access?doc=${d.id}`; } },
             archiveT && { divider: true }, archiveT && { label: 'Archive', danger: true, onClick: () => setDialog('archive') },
             restoreT && { label: 'Restore', onClick: () => setDialog('restore') },
           ]} />
