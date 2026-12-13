@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+server/data
+server/uploads
+.env
+.env.*
+!.env.example
+.git
+docs
+*.pdf
+scripts/api.log

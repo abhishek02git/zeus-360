@@ -1,0 +1,17 @@
+# Zeus 360 on one server. Copy .env.example to .env, fill it in, then: docker compose up -d
+services:
+  zeus360:
+    image: ${ZEUS_IMAGE:-ghcr.io/abhishek02git/zeus-360:latest}
+    build: .
+    container_name: zeus360
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8080}:4360"
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    volumes:
+      - zeus360-data:/data
+
+volumes:
+  zeus360-data:
